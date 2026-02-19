@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KAIZEN Innovation Challenge</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes zoomIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        @keyframes slideInUp { from { opacity: 0; transform: translateY(1.25rem); } to { opacity: 1; transform: translateY(0); } }
+        .animate-in { animation-duration: 500ms; animation-fill-mode: forwards; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+        .fade-in { animation-name: fadeIn; }
+        .zoom-in-95 { animation-name: zoomIn; }
+        .slide-in-bottom { animation-name: slideInUp; animation-duration: 300ms; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 font-sans text-slate-900 pb-20">
+
+    <!-- Role Selection Gateway -->
+    <div id="role-selection" class="min-h-screen flex items-center justify-center p-6">
+        <div class="text-center">
+            <div class="mb-8">
+                <div class="inline-block bg-white p-4 rounded-3xl shadow-2xl mb-6">
+                    <i data-lucide="trophy" class="w-16 h-16 text-indigo-600"></i>
+                </div>
+                <h1 class="text-5xl font-bold text-slate-800 mb-3">KAIZEN Innovation Challenge</h1>
+                <p class="text-xl text-slate-600">Select your role to continue</p>
+            </div>
+            <div class="flex gap-6 justify-center">
+                <button onclick="app.setRole('candidate')" class="bg-white rounded-3xl p-8 shadow-2xl hover:shadow-3xl transform hover:-translate-y-2 transition-all duration-300 w-72">
+                    <div class="bg-gradient-to-br from-indigo-100 to-purple-100 p-4 rounded-2xl w-fit mx-auto mb-4">
+                        <i data-lucide="users" class="w-12 h-12 text-indigo-600"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-800 mb-2">Candidate</h2>
+                    <p class="text-slate-600">Register your team for the challenge</p>
+                </button>
+                <button onclick="app.setRole('judge')" class="bg-white rounded-3xl p-8 shadow-2xl hover:shadow-3xl transform hover:-translate-y-2 transition-all duration-300 w-72">
+                    <div class="bg-gradient-to-br from-indigo-100 to-purple-100 p-4 rounded-2xl w-fit mx-auto mb-4">
+                        <i data-lucide="award" class="w-12 h-12 text-indigo-600"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-800 mb-2">Judge</h2>
+                    <p class="text-slate-600">Evaluate teams and view results</p>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="main-app" class="hidden">
+        <nav class="bg-white shadow-lg border-b border-slate-200">
+            <div class="max-w-7xl mx-auto px-6 py-4">
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center space-x-3">
+                        <div class="bg-gradient-to-br from-indigo-600 to-purple-600 p-2 rounded-xl">
+                            <i data-lucide="trophy" class="w-6 h-6 text-white"></i>
+                        </div>
+                        <h1 class="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                            KAIZEN Innovation Challenge
+                        </h1>
+                    </div>
+                    <button onclick="app.logout()" class="flex items-center space-x-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl transition-all">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span class="font-medium">Switch Role</span>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <div id="judge-tabs" class="hidden max-w-7xl mx-auto px-6 py-6">
+            <div class="flex space-x-2 bg-white p-2 rounded-2xl shadow-md w-fit">
+                <button onclick="app.setTab('dashboard')" data-tab="dashboard" class="tab-btn flex items-center space-x-2 px-6 py-3 rounded-xl font-medium transition-all">
+                    <i data-lucide="bar-chart-3" class="w-5 h-5"></i><span>Dashboard</span>
+                </button>
+                <button onclick="app.setTab('judge')" data-tab="judge" class="tab-btn flex items-center space-x-2 px-6 py-3 rounded-xl font-medium transition-all">
+                    <i data-lucide="award" class="w-5 h-5"></i><span>Judge Panel</span>
+                </button>
+                <button onclick="app.setTab('leaderboard')" data-tab="leaderboard" class="tab-btn flex items-center space-x-2 px-6 py-3 rounded-xl font-medium transition-all">
+                    <i data-lucide="trophy" class="w-5 h-5"></i><span>Leaderboard</span>
+                </button>
+            </div>
+        </div>
+
+        <main class="max-w-7xl mx-auto px-6 py-8">
+            <!-- Dashboard -->
+            <div id="view-dashboard" class="hidden">
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="bg-white rounded-3xl shadow-xl p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-slate-600 font-medium mb-1">Total Teams</p>
+                                <p id="stat-teams" class="text-4xl font-bold text-slate-800">0</p>
+                            </div>
+                            <div class="bg-gradient-to-br from-blue-500 to-cyan-500 p-4 rounded-2xl">
+                                <i data-lucide="users" class="w-8 h-8 text-white"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-3xl shadow-xl p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-slate-600 font-medium mb-1">Evaluated Projects</p>
+                                <p id="stat-evals" class="text-4xl font-bold text-slate-800">0</p>
+                            </div>
+                            <div class="bg-gradient-to-br from-purple-500 to-pink-500 p-4 rounded-2xl">
+                                <i data-lucide="award" class="w-8 h-8 text-white"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-3xl shadow-xl p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-slate-600 font-medium mb-1">Evaluation Criteria</p>
+                                <p class="text-4xl font-bold text-slate-800">10</p>
+                            </div>
+                            <div class="bg-gradient-to-br from-orange-500 to-red-500 p-4 rounded-2xl">
+                                <i data-lucide="bar-chart-3" class="w-8 h-8 text-white"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Registration -->
+            <div id="view-register" class="hidden max-w-3xl mx-auto">
+                <div class="bg-white rounded-3xl shadow-2xl p-8">
+                    <div class="flex items-center space-x-3 mb-6">
+                        <div class="bg-gradient-to-br from-indigo-600 to-purple-600 p-3 rounded-2xl">
+                            <i data-lucide="users" class="w-6 h-6 text-white"></i>
+                        </div>
+                        <h2 class="text-3xl font-bold text-slate-800">Team Registration</h2>
+                    </div>
+                    <form id="reg-form" onsubmit="app.handleRegister(event)" class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">Company</label>
+                            <select id="reg-company" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all" required>
+                                <option value="">Select Company</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">Team Name</label>
+                            <input type="text" id="reg-team-name" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all" required />
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">Team Members (2-3 required)</label>
+                            <div class="space-y-3">
+                                <input type="text" id="reg-member-1" placeholder="Member 1" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all" required />
+                                <input type="text" id="reg-member-2" placeholder="Member 2" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all" required />
+                                <div id="member-3-container" class="hidden flex gap-2">
+                                    <input type="text" id="reg-member-3" placeholder="Member 3" class="flex-1 px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all" />
+                                    <button type="button" onclick="app.removeThirdMember()" class="px-4 py-3 bg-red-100 text-red-600 rounded-xl hover:bg-red-200 transition-all font-medium">Remove</button>
+                                </div>
+                            </div>
+                            <button type="button" id="btn-add-member" onclick="app.addThirdMember()" class="mt-3 px-4 py-2 bg-indigo-100 text-indigo-600 rounded-xl hover:bg-indigo-200 transition-all font-medium">+ Add Member</button>
+                        </div>
+                        <button type="submit" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-4 rounded-xl font-semibold hover:shadow-xl transform hover:-translate-y-0.5 transition-all">Register Team</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Judge Panel -->
+            <div id="view-judge" class="hidden max-w-4xl mx-auto">
+                <div class="bg-white rounded-3xl shadow-2xl p-8">
+                    <div class="flex items-center space-x-3 mb-6">
+                        <div class="bg-gradient-to-br from-indigo-600 to-purple-600 p-3 rounded-2xl">
+                            <i data-lucide="award" class="w-6 h-6 text-white"></i>
+                        </div>
+                        <h2 class="text-3xl font-bold text-slate-800">Judge Panel</h2>
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">Select Team</label>
+                        <select id="judge-team-select" onchange="app.selectTeamToJudge()" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all">
+                            <option value="">Choose a team</option>
+                        </select>
+                    </div>
+                    <div id="judge-form-container" class="hidden space-y-4">
+                        <h3 class="text-lg font-bold text-slate-800 mb-4">Evaluation Criteria</h3>
+                        <div id="judge-criteria"></div>
+                        <button onclick="app.submitEvaluation()" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-4 rounded-xl font-semibold hover:shadow-xl transform hover:-translate-y-0.5 transition-all">Submit Evaluation</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Leaderboard -->
+            <div id="view-leaderboard" class="hidden max-w-5xl mx-auto">
+                <div class="bg-white rounded-3xl shadow-2xl p-8">
+                    <div class="flex items-center space-x-3 mb-8">
+                        <div class="bg-gradient-to-br from-yellow-500 to-orange-500 p-3 rounded-2xl">
+                            <i data-lucide="trophy" class="w-6 h-6 text-white"></i>
+                        </div>
+                        <h2 class="text-3xl font-bold text-slate-800">Leaderboard</h2>
+                    </div>
+                    <div id="leaderboard-list" class="space-y-4"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50"></div>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getFirestore, collection, addDoc, onSnapshot, doc, setDoc } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAslprWiBor5BIIGeD9DWMa3wAATcQbIlI",
+            authDomain: "kaizen-challenge.firebaseapp.com",
+            projectId: "kaizen-challenge",
+            storageBucket: "kaizen-challenge.firebasestorage.app",
+            messagingSenderId: "84436304367",
+            appId: "1:84436304367:web:22dd2bfe3b18e69a07b61a"
+        };
+
+        const firebaseApp = initializeApp(firebaseConfig);
+        const db = getFirestore(firebaseApp);
+
+        const COMPANIES = ["Acme Corporation", "Globex Industries", "Soylent Corp", "Initech", "Umbrella Corporation", "Stark Industries", "Wayne Enterprises", "Massive Dynamic", "Cyberdyne Systems", "Hooli"];
+        const CRITERIA = [
+            { name: 'Problem Definition', max: 10 },
+            { name: 'Severity of Problem', max: 10 },
+            { name: 'Tools used', max: 10 },
+            { name: 'Counter Measures', max: 15 },
+            { name: 'Creativity', max: 15 },
+            { name: 'Solution & Benefits', max: 10 },
+            { name: 'Implementation', max: 10 },
+            { name: 'Standardization & Horizontal Deployment', max: 10 },
+            { name: 'Presentation & Time Management', max: 5 },
+            { name: 'Question & Answers', max: 5 }
+        ];
+
+        const state = { role: null, activeTab: null, teams: [], evaluations: [], scores: {} };
+
+        window.app = {
+            init: () => {
+                lucide.createIcons();
+                const companySelect = document.getElementById('reg-company');
+                COMPANIES.forEach(c => {
+                    const opt = document.createElement('option');
+                    opt.value = c;
+                    opt.textContent = c;
+                    companySelect.appendChild(opt);
+                });
+
+                onSnapshot(collection(db, 'teams'), (snapshot) => {
+                    state.teams = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                    app.updateUI();
+                });
+
+                onSnapshot(collection(db, 'evaluations'), (snapshot) => {
+                    state.evaluations = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                    app.updateUI();
+                });
+            },
+
+            setRole: (role) => {
+                state.role = role;
+                document.getElementById('role-selection').classList.add('hidden');
+                document.getElementById('main-app').classList.remove('hidden');
+                if (role === 'candidate') {
+                    app.setTab('register');
+                } else {
+                    document.getElementById('judge-tabs').classList.remove('hidden');
+                    app.setTab('dashboard');
+                }
+            },
+
+            logout: () => {
+                state.role = null;
+                document.getElementById('main-app').classList.add('hidden');
+                document.getElementById('judge-tabs').classList.add('hidden');
+                document.getElementById('role-selection').classList.remove('hidden');
+            },
+
+            setTab: (tab) => {
+                state.activeTab = tab;
+                ['dashboard', 'register', 'judge', 'leaderboard'].forEach(t => {
+                    document.getElementById(`view-${t}`).classList.add('hidden');
+                });
+                document.getElementById(`view-${tab}`).classList.remove('hidden');
+                
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    if (btn.dataset.tab === tab) {
+                        btn.className = 'tab-btn flex items-center space-x-2 px-6 py-3 rounded-xl font-medium transition-all bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg';
+                    } else {
+                        btn.className = 'tab-btn flex items-center space-x-2 px-6 py-3 rounded-xl font-medium transition-all text-slate-600 hover:bg-slate-100';
+                    }
+                });
+                
+                app.updateUI();
+                lucide.createIcons();
+            },
+
+            updateUI: () => {
+                if (state.activeTab === 'dashboard') {
+                    document.getElementById('stat-teams').textContent = state.teams.length;
+                    document.getElementById('stat-evals').textContent = state.evaluations.length;
+                } else if (state.activeTab === 'judge') {
+                    const select = document.getElementById('judge-team-select');
+                    select.innerHTML = '<option value="">Choose a team</option>';
+                    state.teams.forEach(t => {
+                        const opt = document.createElement('option');
+                        opt.value = t.id;
+                        opt.textContent = `${t.teamName} - ${t.company}`;
+                        select.appendChild(opt);
+                    });
+                } else if (state.activeTab === 'leaderboard') {
+                    const list = document.getElementById('leaderboard-list');
+                    const leaderboard = state.teams.map(t => {
+                        const eval = state.evaluations.find(e => e.teamId === t.id);
+                        return { ...t, total: eval?.total || 0 };
+                    }).sort((a, b) => b.total - a.total);
+
+                    list.innerHTML = leaderboard.map((team, i) => {
+                        const rankStyle = i === 0 ? 'bg-gradient-to-r from-yellow-400 to-yellow-600 text-white' :
+                                         i === 1 ? 'bg-gradient-to-r from-slate-300 to-slate-500 text-white' :
+                                         i === 2 ? 'bg-gradient-to-r from-orange-400 to-orange-600 text-white' :
+                                         'bg-slate-100 text-slate-700';
+                        return `<div class="${rankStyle} rounded-2xl p-6 shadow-lg">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-4">
+                                    <span class="text-2xl font-bold">#${i + 1}</span>
+                                    <div>
+                                        <h3 class="text-xl font-bold">${team.teamName}</h3>
+                                        <p class="text-sm ${i <= 2 ? 'text-white/80' : 'text-slate-600'}">${team.company}</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-3xl font-bold">${team.total}</p>
+                                    <p class="text-sm ${i <= 2 ? 'text-white/80' : 'text-slate-600'}">/ 100</p>
+                                </div>
+                            </div>
+                        </div>`;
+                    }).join('');
+                }
+                lucide.createIcons();
+            },
+
+            addThirdMember: () => {
+                document.getElementById('member-3-container').classList.remove('hidden');
+                document.getElementById('btn-add-member').classList.add('hidden');
+            },
+
+            removeThirdMember: () => {
+                document.getElementById('member-3-container').classList.add('hidden');
+                document.getElementById('reg-member-3').value = '';
+                document.getElementById('btn-add-member').classList.remove('hidden');
+            },
+
+            handleRegister: async (e) => {
+                e.preventDefault();
+                const company = document.getElementById('reg-company').value;
+                const teamName = document.getElementById('reg-team-name').value;
+                const m1 = document.getElementById('reg-member-1').value.trim();
+                const m2 = document.getElementById('reg-member-2').value.trim();
+                const m3 = document.getElementById('reg-member-3').value.trim();
+                const members = [m1, m2];
+                if (m3) members.push(m3);
+
+                if (members.length < 2 || members.length > 3) {
+                    app.showToast('Team must have 2-3 members', 'error');
+                    return;
+                }
+
+                await addDoc(collection(db, 'teams'), { company, teamName, members, createdAt: new Date().toISOString() });
+                app.showToast('Team registered successfully!');
+                document.getElementById('reg-form').reset();
+                app.removeThirdMember();
+            },
+
+            selectTeamToJudge: () => {
+                const teamId = document.getElementById('judge-team-select').value;
+                if (!teamId) {
+                    document.getElementById('judge-form-container').classList.add('hidden');
+                    return;
+                }
+                state.scores = {};
+                const html = CRITERIA.map((c, i) => `
+                    <div class="bg-slate-50 p-4 rounded-2xl">
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="font-semibold text-slate-700">${c.name}</label>
+                            <span class="text-sm text-slate-500">Max: ${c.max}</span>
+                        </div>
+                        <select onchange="app.updateScore(${i}, this.value)" class="w-full px-4 py-2 border-2 border-slate-200 rounded-xl focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all" required>
+                            <option value="">Select score</option>
+                            ${Array.from({length: c.max + 1}, (_, j) => `<option value="${j}">${j}</option>`).join('')}
+                        </select>
+                    </div>
+                `).join('');
+                document.getElementById('judge-criteria').innerHTML = html;
+                document.getElementById('judge-form-container').classList.remove('hidden');
+            },
+
+            updateScore: (index, value) => {
+                state.scores[index] = parseInt(value);
+            },
+
+            submitEvaluation: async () => {
+                const teamId = document.getElementById('judge-team-select').value;
+                if (Object.keys(state.scores).length !== 10) {
+                    app.showToast('Please score all 10 criteria', 'error');
+                    return;
+                }
+                const total = Object.values(state.scores).reduce((sum, s) => sum + s, 0);
+                await setDoc(doc(db, 'evaluations', teamId), { teamId, scores: state.scores, total, evaluatedAt: new Date().toISOString() });
+                app.showToast('Evaluation submitted successfully!');
+                document.getElementById('judge-team-select').value = '';
+                document.getElementById('judge-form-container').classList.add('hidden');
+                state.scores = {};
+            },
+
+            showToast: (message, type = 'success') => {
+                const toast = document.createElement('div');
+                toast.className = `${type === 'success' ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-red-700'} border-2 px-4 py-3 rounded-xl animate-in slide-in-bottom`;
+                toast.textContent = message;
+                document.getElementById('toast-container').appendChild(toast);
+                setTimeout(() => toast.remove(), 3000);
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', app.init);
+    </script>
+</body>
+</html>
